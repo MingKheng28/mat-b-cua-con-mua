@@ -1,0 +1,7 @@
+.godot/
+*.tmp
+*.log
+*.exe
+*.pck
+.DS_Store
+Thumbs.db

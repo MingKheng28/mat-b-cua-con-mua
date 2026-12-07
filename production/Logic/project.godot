@@ -1,0 +1,7 @@
+; Mặt B của cơn mưa – mô-đun thử logic
+config_version=5
+[application]
+config/name="Mat B - Logic"
+config/features=PackedStringArray("4.4")
+[rendering]
+renderer/rendering_method="gl_compatibility"

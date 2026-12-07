@@ -13,4 +13,5 @@ Ngày 08/12/2026. Godot 4.4.1, renderer OpenGL Compatibility, NVIDIA GeForce RTX
 
 Mat_B.exe  b493c1d53fb915f7805f360cfe42d1c3126e720dfc234a4b0f2feb99200f9a4b
 
-Mat_B.pck  98ca7a2c822a53fe4ab078aa8880d5727fbafaaa7cb38c96c61e2f51cf292b7d
+Mat_B.pck  c861dbec343f98a1447664bcbdba4a7ce8429f84a9d855fbe238ee473c0d3cc0
+Đã chạy trực tiếp điểm vào mặc định của EXE ở menu, thoát với mã 0 và không có cảnh báo hay lỗi trong nhật ký cuối. Đã nhập dự án từ bản clone sạch và xuất lại Windows.

@@ -66,8 +66,6 @@ func _ready():
 		add_child(stream)
 	apply_settings()
 	move_to_checkpoint()
-	play_loop("rain",ambience,-15)
-	play_loop("music",score,-22)
 	title_menu()
 
 func configure_input():
@@ -172,6 +170,8 @@ func menu(id:String,kicker:String,heading:String,body:String,opts:Array,cover:=f
 
 func resume():
 	if modal=="title":return
+	if not ambience.playing:play_loop("rain",ambience,-15)
+	if not score.playing:play_loop("music",score,-22)
 	modal=""
 	ui.clear_panel()
 	player.active=true
@@ -180,7 +180,7 @@ func resume():
 	show_focus(player.focus_id)
 
 func title_menu():
-	voice.stop()
+	halt_audio()
 	var opts:Array=[]
 	var d:=Slots.latest(SLOT)
 	if not d.is_empty():opts.append(["Tiếp tục   ·   Điểm lưu "+str(int(d.save.cp)),load_progress])

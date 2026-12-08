@@ -1,0 +1,14 @@
+SHA-256 của bản phát hành Windows x64 — Mat B cua con mua 1.1.0
+Ngày đóng gói: 08/12/2026
+
+Mat_B.exe
+b493c1d53fb915f7805f360cfe42d1c3126e720dfc234a4b0f2feb99200f9a4b
+
+Mat_B.pck
+22d0f123fbfa50ffc675c6495830867368033f6f96d821ff27c82a7ee490eacd
+
+Mat_B_Windows_x64_v1.1.0.zip
+bcebed18216ce495beb479e6e1daf58299e5de03fae6aa275a3c3b8b34811abb
+
+Ghi chú: Mat_B.exe trùng mã với bản 1.0.0 vì nó là mẫu xuất Godot 4.4.1
+không đổi; toàn bộ nội dung game nằm trong Mat_B.pck.

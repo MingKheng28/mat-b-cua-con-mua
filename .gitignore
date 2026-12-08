@@ -3,5 +3,7 @@
 *.log
 *.exe
 *.pck
+*.avi
+qa_backup/
 .DS_Store
 Thumbs.db

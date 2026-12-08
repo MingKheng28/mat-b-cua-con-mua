@@ -1,6 +1,6 @@
 # Mặt B của cơn mưa — Bộ prompt sản xuất
 
-Bản 1.0. A01–A04 là prompt gốc gửi cho ImageGen. Các mục M và V mô tả lại quy trình dựng bằng mã hoặc tạo biến thể. Những mục còn lại dành cho các vòng sản xuất sau.
+Bản 1.1. A01–A04 là prompt gốc gửi cho ImageGen. Các mục M và V mô tả lại quy trình dựng bằng mã hoặc tạo biến thể. Những mục còn lại dành cho các vòng sản xuất sau; K08–K14 là vòng hoàn thiện sau phản hồi người chơi.
 
 ## Chất liệu chung
 
@@ -222,4 +222,48 @@ Prompt ImageGen dùng để làm texture cho bản game.
 
 ~~~text
 Use case: stylized-concept. A single isolated branching spray of a north Vietnamese broadleaf courtyard tree, a crooked woody brown branch supporting many dark green elliptical leaves, botanically plausible arrangement, semi-realistic photographic game vegetation texture atlas element, seen side-on, leaf tips spreading out horizontally in an organic irregular silhouette. Neutral soft daylight for a game billboard, no backplate, no container no vase no ground no shadow, true transparent background for alpha cutout. Landscape 3:2 composition with the entire spray contained in frame.
+~~~
+
+## Vòng hoàn thiện 1.1 (sau phản hồi người chơi)
+
+### K08 · Hệ kinh dị gắn với máy ghi
+
+~~~text
+Thiết kế ba tình huống kinh dị: điềm báo sớm, không gian quen thuộc đổi khác khi quay lại, cao trào trong lối hẹp. Mỗi tình huống ghi rõ kích hoạt, dấu hiệu, cách người chơi phản ứng, hậu quả và cách hồi phục. Bóng phải nhìn thấy được: đặt quầng sáng lạnh bên trong thân để bóng thành hình bóng rõ trên nền tối. Chế độ hù nhẹ giữ nguyên manh mối và tiến độ.
+~~~
+
+### K09 · Mục tiêu, xác nhận và gợi ý
+
+~~~text
+Viết tám mục tiêu theo mẫu động từ + vật + nơi, mỗi mục có một câu xác nhận khi xong. Sổ tay có ba mức gợi ý. Mọi manh mối bắt buộc phải đọc được khi tắt tiếng.
+~~~
+
+### K10 · Sửa lỗi hình 3D
+
+~~~text
+Chạy bản Windows, chụp framebuffer ở sân, bếp, cầu thang, chiếu nghỉ, phòng trực và hiên. Tìm vật thể sai kích thước, mái cắt ngang sân, lưới lan can lệch trục và chữ bị nhòe. Sửa bằng hình khối thật, dựng lại và chụp lại cùng góc.
+~~~
+
+### K11 · Kiểm thử bằng phím và chuột thật
+
+~~~text
+Viết bot chỉ phát InputEventKey và InputEventMouseMotion qua Input.parse_input_event. Không set cờ, không dịch chuyển người chơi. Chạy đủ hai kết, một lượt QA (đáp sai, gợi ý, sửa lại, đi ngược, thoát rồi tiếp tục, làm hỏng bản lưu) và một lượt hù nhẹ tắt tiếng chữ to. Ghi nhật ký, đếm dòng lỗi.
+~~~
+
+### K12 · Đoạn gameplay và bàn giao
+
+~~~text
+Xuất đoạn gameplay ngắn bằng movie writer của Godot ở 960×540, 15 fps. Tính SHA-256 của EXE và PCK, đóng gói ZIP Windows x64, cập nhật hồ sơ thiết kế, báo cáo kiểm thử và bộ prompt.
+~~~
+
+### K13 · Âm thanh theo bus và định vị
+
+~~~text
+Tách bốn bus Ambience, Music, Voice, Foley đổ về Master và gán từng nguồn phát vào đúng bus. Thêm hai nguồn mưa định vị trên mái tôn ở hiên và mái sân để người chơi tìm đường bằng tai; mưa định vị phải hạ xuống khi có giọng đọc và tắt hẳn khi về màn hình chính. Âm của mối đe dọa vẫn phát định vị tại nơi không có nguồn.
+~~~
+
+### K14 · Không còn dòng lỗi trong nhật ký
+
+~~~text
+Mọi lượt chạy phải thoát sạch: dừng và bỏ stream của mọi nguồn phát trước khi thoát, và không đọc khoá cấu hình chưa có khi hồ sơ mới. Đếm dòng ERROR trong nhật ký của từng lượt; chỉ nhận bản phát hành khi tất cả bằng 0.
 ~~~

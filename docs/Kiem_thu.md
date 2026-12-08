@@ -33,7 +33,7 @@ Chế độ "Hù nhẹ" giữ nguyên âm thanh, phụ đề, manh mối và ti�
 - Vòng dẫn đường tại mục tiêu hiện thành vệt trắng lớn ngay trong cảnh kinh dị ở phòng trực. Đã xác định bằng tia dò từ ảnh chụp, sau đó làm mảnh, dịu, ẩn khi lại gần và ẩn hẳn lúc hiện diện xuất hiện.
 - Cảnh báo rò rỉ ObjectDB khi thoát game giữa đoạn mở đầu.
 
-## Kết quả bảy lượt chạy trên bản 1.1.0
+## Kết quả tám lượt chạy trên bản 1.1.0
 
 | Lượt | Cấu hình | Kết thúc | Ảnh | FPS thấp nhất / trung bình | Lỗi | Cảnh báo |
 |---|---|---|---|---|---|---|
@@ -44,9 +44,11 @@ Chế độ "Hù nhẹ" giữ nguyên âm thanh, phụ đề, manh mối và ti�
 | 1080p | 1920×1080, mặc định, không chụp ảnh | PRIVATE | 0 | 138 / 143,6 | 0 | 0 |
 | Clip | 854×480, 15 fps cố định | dừng ở CP4 theo thiết kế | 11 | 27 / 46,4 | 0 | 0 |
 | Bản đóng gói | 1280×720, mặc định, chạy từ file ZIP đã giải nén | PRIVATE | 16 | 94 / 140,6 | 0 | 0 |
+| OpenGL | 1280×720, mặc định, trình dựng hình OpenGL 3.3 | PRIVATE | 16 | 71 / 138,0 | 0 | 0 |
 
 - Lượt "Bản đóng gói" chạy `Mat_B.exe` lấy ra từ `Mat_B_Windows_x64_v1.1.0.zip` sau khi giải nén sang thư mục khác, với hồ sơ chơi thử đã đổi tên trước để bắt đầu từ cài đặt mặc định. Nó chứng minh bản phát hành chạy ngoại tuyến từ chính file EXE trong gói.
 - Trong lượt đó bot tự gỡ một lần ở cửa phòng trực tầng trên: nó lùi một nhịp rồi đi tiếp, không bị đẩy lùi lần nào và vẫn đi hết tám chặng tới kết thúc. Đây là bước tự gỡ của bot, không phải bẫy hình học.
+- Lượt "OpenGL" chạy cùng bản EXE đó với `--rendering-driver opengl3`, tức trình dựng hình Compatibility trên OpenGL 3.3 thay cho Forward+ trên Vulkan. Game chơi trọn tới kết thúc, không lỗi và không cảnh báo. Hình vẫn đủ vật liệu, biển báo và ánh đèn, nhưng mất lớp sương thể tích và nền sân bớt ướt; đây là mức dự phòng cho máy không có Vulkan, không phải cấu hình khuyến nghị.
 
 - Cảnh báo duy nhất là của trình nạp Vulkan (`windows_read_data_files_in_registry`), chỉ hiện khi bật `--verbose` và không liên quan tới game. Cảnh báo rò rỉ ObjectDB của vòng trước không còn xuất hiện.
 - Lượt 1080p và lượt clip được chạy lại sau khi đổi tên hồ sơ chơi thử thành `BenDau_MatB.v14_cu`, để chúng bắt đầu từ cài đặt mặc định chứ không kế thừa chế độ nhẹ của lượt trước.
@@ -76,7 +78,7 @@ Mỗi ý trong phản hồi gốc được đối chiếu với bằng chứng t
 | "Không thể hiện được cốt truyện" | Mở đầu nêu An trở về trả cuộn băng của mẹ và lời nhắn của Hảo. Sổ có mục tiêu, gợi ý ba mức và mẩu lưu trữ. Hai kết PRIVATE và EXCERPT đều chơi tới được. |
 | "Không rõ nhân vật cần làm gì" | Dòng mục tiêu ở góc trái trên mọi ảnh, ví dụ "Mở sổ điểm danh trong phòng trực tầng trên · J Sổ", kèm khoảng cách tới mục tiêu và vòng dẫn đường. Mở đầu nêu việc đầu tiên và các phím điều khiển. |
 | "Đồ họa không đẹp, ảnh tự gen áp lên tường chưa thực tế" | Tường, sàn và mái tôn dùng bộ albedo, normal và roughness lặp theo vật liệu trong `game/art/t`, có nguồn dựng trong `production/textures_raw`. Đèn ấm trong nhà đối với mưa lạnh ngoài sân. Ảnh `truoc` của bản 1.0.0 đặt cạnh `v14_*` để so. |
-| "Chưa chỉn chu, chưa hoàn thiện" | Tám lỗi đã sửa ở trên, 0 lỗi trong cả bảy lượt chạy và chỉ một cảnh báo của trình nạp Vulkan, lõi 78 đạt 0 hỏng, và lượt chạy từ chính gói ZIP phát hành. |
+| "Chưa chỉn chu, chưa hoàn thiện" | Tám lỗi đã sửa ở trên, 0 lỗi trong cả tám lượt chạy và chỉ một cảnh báo của trình nạp Vulkan, lõi 78 đạt 0 hỏng, lượt chạy từ chính gói ZIP phát hành và lượt chạy trên OpenGL. |
 
 ## Tương thích bản lưu của 1.0.0
 
@@ -92,7 +94,7 @@ Chưa có lượt chạy nào nạp thật một tệp bản lưu do bản 1.0.0
 
 - Bot biết trước đường đi và lời giải nên lượt chạy chỉ dài khoảng hai phút. Mục tiêu 30–45 phút là ước tính cho người chơi lần đầu; chưa có đo thời lượng với người chơi thật.
 - Tình huống mất tiêu điểm được mô phỏng bằng thông báo tiêu điểm của cửa sổ, không phải alt-tab thật.
-- Mọi phép đo trên một cấu hình Windows duy nhất (RTX 3060, Vulkan 1.4.357).
+- Mọi phép đo trên một máy duy nhất (RTX 3060). Đã chạy cả Vulkan lẫn OpenGL 3.3, nhưng chưa thử trên card đồ hoạ khác hay trên máy không có GPU rời.
 - Lượt độ bền dừng ở cp=3 nên không phủ tới đoạn cuối; đoạn cuối do hai lượt kết riêng và trích đoạn phủ.
 
 ## SHA-256 của bản đã chạy

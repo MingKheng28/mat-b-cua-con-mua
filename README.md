@@ -60,6 +60,6 @@ Kết quả và ảnh chụp từ framebuffer nằm trong thư mục ảnh; báo
 - `game` chứa scene chính, logic lưu và chuyển trạng thái, mô hình, texture, giọng đọc và tám hồi ức.
 - `docs` chứa hồ sơ thiết kế, bộ prompt và ghi nhận kiểm thử.
 - `production` chứa tranh nguồn, mô hình tiền kỳ, animatic và mã dựng tài sản.
-- `screenshots` chứa ảnh chụp từ game đang chạy: `truoc` là bản 1.0.0, `v14_private` và `v14_excerpt` là hai kết của bản 1.1.0, `v14_qa` là lượt độ bền, `v14_mild` là chế độ nhẹ, `v14_1080` là lượt đo khung hình ở 1920×1080, `v14_clip` chứa đoạn gameplay `clip.avi`.
+- `screenshots` chứa ảnh chụp từ game đang chạy: `truoc` là bản 1.0.0, `v14_private` và `v14_excerpt` là hai kết của bản 1.1.0, `v14_qa` là lượt độ bền, `v14_mild` là chế độ nhẹ, `v14_1080` là lượt đo khung hình ở 1920×1080, `v14_clip` chứa đoạn gameplay `clip.avi`, `v15_goi` là lượt chạy từ gói ZIP phát hành, `v16_opengl` là lượt chạy trên trình dựng hình OpenGL.
 - `tools` chứa kiểm thử lõi và mã dựng texture.
 - Xem `THIRD_PARTY.md` để biết nguồn và giấy phép thành phần ngoài.

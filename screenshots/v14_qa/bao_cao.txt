@@ -1,0 +1,47 @@
+Bot chơi thật — Mặt B của cơn mưa
+Kết thúc yêu cầu: QA
+Kết thúc đạt được: 
+Tùy chọn áp trước khi chơi: (mặc định)
+Âm lượng: 0.82 | Cỡ chữ: 1.00 | Hù nhẹ: false
+Số lần bị đẩy lùi: 0
+FPS thấp nhất: 112.0, trung bình: 139.3
+Khung hình dưới 55 fps (giây, fps, cp, màn): []
+Mốc chặng (giây, cp): [[3.162, 0], [5.912, 1], [26.62, 2], [57.412, 3]]
+Ảnh: 13
+--- nhật ký ---
+[  3.2s] CP 0
+[  3.9s] SHOT 02_ban_may
+[  5.9s] CP 1
+[  9.2s] SHOT 03_san
+[ 23.6s] ĐÁP SAI: cp=1, màn=puzzle
+[ 23.8s] SHOT qa_01_dap_sai
+[ 24.8s] SHOT qa_02_goi_y
+[ 26.6s] CP 2
+[ 26.6s] SỬA ĐÚNG: cp=2
+[ 41.0s] ĐI NGƯỢC: cp=2, vị trí=(0.281572, 0.000838, 6.999707)
+[ 41.2s] SHOT qa_03_ve_san
+[ 42.9s] THREAT stage 1
+[ 43.2s] SHOT kinh_di_1
+[ 43.2s] THREAT handled
+[ 49.2s] SHOT quy_tac
+[ 54.3s] NGHE LẠI rồi hủy: cp=2
+[ 54.4s] MẤT TIÊU ĐIỂM: chuột=0, màn=
+[ 54.5s] LẤY LẠI TIÊU ĐIỂM: chuột=2 (2 là đã khoá)
+[ 54.6s] BẤM CHUỘT KHI CHUỘT LỎNG: chuột=2 (2 là đã khoá)
+[ 57.4s] CP 3
+[ 58.3s] TẠM DỪNG: màn=pause
+[ 59.7s] SHOT qa_04_man_chinh
+[ 61.7s] TIẾP TỤC: cp=3, vị trí=(4.73, 0.000098, 6.75), màn=
+[ 61.9s] SHOT qa_05_tiep_tuc
+[ 61.9s] LƯU: a=115.0 b=114.0
+[ 61.9s] LÀM HỎNG user://ben_dau.a
+[ 63.6s] MỘT Ô HỎNG: màn=title, nút=[Tiếp tục   ·   Điểm lưu 2][Bắt đầu đêm mưa][Âm thanh và điều khiển][Thông tin tác phẩm][Thoát game]
+[ 63.8s] SHOT qa_06_luu_hoi_mot_o
+[ 65.9s] TIẾP TỤC SAU HỎNG: cp=2, vị trí=(-1.5, 3.132149, -6.42), màn=
+[ 66.0s] SHOT qa_07_tiep_tuc_sau_hoi
+[ 66.0s] LÀM HỎNG user://ben_dau.a
+[ 66.0s] LÀM HỎNG user://ben_dau.b
+[ 67.7s] HAI Ô HỎNG: màn=title, nút=[Bắt đầu đêm mưa][Âm thanh và điều khiển][Thông tin tác phẩm][Thoát game]
+[ 68.0s] SHOT qa_08_hai_o_hoi
+[ 69.5s] CHƠI MỚI SAU HỎNG: cp=0, màn=
+[ 69.7s] SHOT qa_09_choi_moi_sau_hoi

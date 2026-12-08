@@ -1,0 +1,33 @@
+Bot chơi thật — Mặt B của cơn mưa
+Kết thúc yêu cầu: PRIVATE
+Kết thúc đạt được: 
+Tùy chọn áp trước khi chơi: clip
+Âm lượng: 0.82 | Cỡ chữ: 1.00 | Hù nhẹ: false
+Số lần bị đẩy lùi: 0
+FPS thấp nhất: 27.0, trung bình: 46.4
+Khung hình dưới 55 fps (giây, fps, cp, màn): [[1.109, 27.0, 0, ""], [1.109, 27.0, 0, ""], [1.109, 27.0, 0, ""], [1.109, 27.0, 0, ""], [1.12, 27.0, 0, ""], [1.121, 27.0, 0, ""], [1.121, 27.0, 0, ""], [1.121, 27.0, 0, ""], [1.133, 27.0, 0, ""], [1.133, 27.0, 0, ""], [1.133, 27.0, 0, ""], [1.134, 27.0, 0, ""]]
+Mốc chặng (giây, cp): [[1.405, 0], [2.123, 1], [8.055, 2], [19.62, 3], [24.622, 4]]
+Ảnh: 11
+--- nhật ký ---
+[  0.7s] SHOT 00_tuy_chon
+[  0.9s] TÙY CHỌN đã áp: ["clip"]
+[  1.4s] SHOT 01_mo_dau
+[  1.4s] CP 0
+[  1.7s] SHOT 02_ban_may
+[  2.1s] CP 1
+[  3.2s] SHOT 03_san
+[  7.3s] SHOT 04_phong_truc
+[  8.1s] CP 2
+[ 12.7s] THREAT stage 1
+[ 13.1s] SHOT kinh_di_1
+[ 13.1s] THREAT handled
+[ 15.2s] SHOT quy_tac
+[ 17.1s] SHOT 05_bep
+[ 19.6s] CP 3
+[ 22.4s] THREAT stage 3
+[ 22.6s] SHOT kinh_di_3
+[ 23.4s] THREAT handled
+[ 23.8s] SHOT 06_cau_thang
+[ 24.0s] SHOT 07_chieu_nghi
+[ 24.6s] CP 4
+[ 24.6s] DỪNG để xuất đoạn gameplay

@@ -1,0 +1,27 @@
+Bot chơi thật — Mặt B của cơn mưa
+Kết thúc yêu cầu: PRIVATE
+Kết thúc đạt được: PRIVATE
+Tùy chọn áp trước khi chơi: noshot
+Âm lượng: 0.82 | Cỡ chữ: 1.00 | Hù nhẹ: false
+Số lần bị đẩy lùi: 0
+FPS thấp nhất: 138.0, trung bình: 143.6
+Khung hình dưới 55 fps (giây, fps, cp, màn): []
+Mốc chặng (giây, cp): [[4.926, 0], [7.71, 1], [26.252, 2], [54.857, 3], [72.614, 4], [82.787, 5], [89.217, 6], [98.064, 7]]
+Ảnh: 0
+--- nhật ký ---
+[  2.7s] TÙY CHỌN đã áp: ["noshot"]
+[  4.9s] CP 0
+[  7.7s] CP 1
+[ 26.3s] CP 2
+[ 39.8s] THREAT stage 1
+[ 39.9s] THREAT handled
+[ 54.9s] CP 3
+[ 65.1s] THREAT stage 3
+[ 68.0s] THREAT handled
+[ 72.6s] CP 4
+[ 82.8s] CP 5
+[ 89.2s] CP 6
+[ 92.0s] THREAT stage 2
+[ 94.9s] THREAT handled
+[ 98.1s] CP 7
+[115.6s] ENDING PRIVATE

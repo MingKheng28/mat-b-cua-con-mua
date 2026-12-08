@@ -1,0 +1,59 @@
+Bot chơi thật — Mặt B của cơn mưa
+Kết thúc yêu cầu: PRIVATE
+Kết thúc đạt được: PRIVATE
+Tùy chọn áp trước khi chơi: probe
+Âm lượng: 0.82 | Cỡ chữ: 1.00 | Hù nhẹ: false
+Số lần bị đẩy lùi: 0
+FPS thấp nhất: 95.0, trung bình: 140.6
+Khung hình dưới 55 fps (giây, fps, cp, màn): []
+Mốc chặng (giây, cp): [[4.605, 0], [7.232, 1], [25.94, 2], [54.739, 3], [70.49, 4], [80.705, 5], [87.281, 6], [96.156, 7]]
+Ảnh: 17
+--- nhật ký ---
+[  1.2s] SHOT 00_tuy_chon
+[  1.9s] TÙY CHỌN đã áp: ["probe"]
+[  4.6s] SHOT 01_mo_dau
+[  4.6s] CP 0
+[  5.2s] SHOT 02_ban_may
+[  7.2s] CP 1
+[ 10.5s] SHOT 03_san
+[ 23.9s] SHOT 04_phong_truc
+[ 25.9s] CP 2
+[ 39.5s] THREAT stage 1
+[ 39.8s] SHOT kinh_di_1
+[ 39.8s] PROBE kinh_di_1 (0.785, 0.458) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 39.8s] PROBE kinh_di_1 (0.76, 0.46) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 39.8s] PROBE kinh_di_1 (0.81, 0.46) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 39.8s] PROBE kinh_di_1 (0.785, 0.42) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 39.8s] PROBE kinh_di_1 (0.785, 0.5) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 39.8s] THREAT handled
+[ 45.9s] SHOT quy_tac
+[ 50.7s] SHOT 05_bep
+[ 54.7s] CP 3
+[ 65.0s] THREAT stage 3
+[ 65.3s] SHOT kinh_di_3
+[ 65.3s] PROBE kinh_di_3 (0.785, 0.458) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 65.3s] PROBE kinh_di_3 (0.76, 0.46) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 65.3s] PROBE kinh_di_3 (0.81, 0.46) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 65.3s] PROBE kinh_di_3 (0.785, 0.42) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 65.3s] PROBE kinh_di_3 (0.785, 0.5) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 67.9s] THREAT handled
+[ 69.0s] SHOT 06_cau_thang
+[ 69.3s] SHOT 07_chieu_nghi
+[ 70.5s] CP 4
+[ 77.8s] SHOT 08_phong_truc_lai
+[ 80.7s] CP 5
+[ 85.2s] SHOT 09_hien
+[ 87.3s] CP 6
+[ 90.0s] THREAT stage 2
+[ 90.3s] SHOT kinh_di_2
+[ 90.3s] PROBE kinh_di_2 (0.785, 0.458) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 90.3s] PROBE kinh_di_2 (0.76, 0.46) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 90.3s] PROBE kinh_di_2 (0.81, 0.46) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 90.3s] PROBE kinh_di_2 (0.785, 0.42) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 90.3s] PROBE kinh_di_2 (0.785, 0.5) ->  tại (0.0, 0.0, 0.0) (1000000000.00 m)
+[ 92.9s] THREAT handled
+[ 96.2s] CP 7
+[111.7s] SHOT 10_ve_san
+[113.2s] SHOT 11_ket_thuc
+[114.1s] SHOT 12_credits
+[114.1s] ENDING PRIVATE

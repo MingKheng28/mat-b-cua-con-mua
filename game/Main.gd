@@ -6,13 +6,20 @@ const Archive = preload("res://Notes.gd")
 const Explorer = preload("res://Explorer.gd")
 const Building = preload("res://World.gd")
 const Interface = preload("res://Interface.gd")
+const Horror = preload("res://Horror.gd")
 const SLOT := "user://ben_dau"
-const KEY_NAMES := {"forward":"W","back":"S","left":"A","right":"D","use":"E","journal":"J"}
+const KEY_NAMES := {"forward":"W","back":"S","left":"A","right":"D","use":"E","journal":"J","tape":"Q"}
 const SOUND_NAMES := {"gau":"Gáo","cua":"Cửa","mua":"Mưa sát mái","san":"Sân","bep":"Bếp","gac":"Gác"}
 var story = Story.new()
 var world = Building.new()
 var player = Explorer.new()
 var ui = Interface.new()
+var horror = Horror.new()
+var beacon: Node3D
+var opening_step:=-1
+var opening_t:=0.0
+var rule_taught:=false
+var last_cp:=-1
 var settings:=ConfigFile.new()
 var speech:Dictionary
 var audio_cache:Dictionary={}
@@ -21,6 +28,7 @@ var score:=AudioStreamPlayer.new()
 var voice:=AudioStreamPlayer.new()
 var foley_player:=AudioStreamPlayer.new()
 var step_player:=AudioStreamPlayer.new()
+var rain_spots:Array=[]
 var modal:="title"
 var current_puzzle:=""
 var cards:Array=[]
@@ -35,6 +43,8 @@ var played_chair:=false
 var transcript_part:=0
 var intro_part:=0
 var subtitle_left:=0.0
+var rule_pending:=false
+var rule_delay:=0.0
 var pending_binding:=""
 var mild:=false
 var subtitles:=true
@@ -64,12 +74,38 @@ func _ready():
 	ui.setup()
 	for stream in [ambience,score,voice,foley_player,step_player]:
 		add_child(stream)
+	add_child(horror)
+	horror.setup(self)
+	setup_buses()
+	setup_rain_spots()
+	beacon=_make_beacon()
+	add_child(beacon)
 	apply_settings()
 	move_to_checkpoint()
+	horror.sync(story.cp)
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			var harness: Node = load("res://AutoShot.gd").new()
+			add_child(harness)
+			harness.call("run", self, arg.trim_prefix("--shots="), "co-ban")
+			return
+		if arg.begins_with("--play="):
+			var parts := arg.trim_prefix("--play=").split("|")
+			title_menu()
+			var bot: Node = load("res://Bot.gd").new()
+			add_child(bot)
+			bot.call("run", self, parts[0], parts[1] if parts.size() > 1 else "PRIVATE", parts[2] if parts.size() > 2 else "")
+			return
+		if arg.begins_with("--qa="):
+			title_menu()
+			var qa: Node = load("res://BotQA.gd").new()
+			add_child(qa)
+			qa.call("run_qa", self, arg.trim_prefix("--qa="))
+			return
 	title_menu()
 
 func configure_input():
-	var defaults={"forward":KEY_W,"back":KEY_S,"left":KEY_A,"right":KEY_D,"use":KEY_E,"journal":KEY_J}
+	var defaults={"forward":KEY_W,"back":KEY_S,"left":KEY_A,"right":KEY_D,"use":KEY_E,"journal":KEY_J,"tape":KEY_Q}
 	for id:String in defaults:
 		if not InputMap.has_action(id):InputMap.add_action(id)
 		InputMap.action_erase_events(id)
@@ -83,6 +119,7 @@ func binding(id:String)->String:
 
 func apply_settings():
 	mild=settings.get_value("options","mild",false)
+	horror.mild=mild
 	subtitles=settings.get_value("options","subtitles",true)
 	ui.zoom=settings.get_value("options","zoom",1.0)
 	player.eyes.fov=settings.get_value("options","fov",68)
@@ -94,6 +131,34 @@ func apply_settings():
 func audio_asset(id:String):
 	if not audio_cache.has(id):audio_cache[id]=load("res://audio/"+id+".ogg")
 	return audio_cache[id]
+
+func setup_buses():
+	# Bốn bus riêng để từng lớp âm thanh đi đường riêng về Master.
+	for bus_name:String in ["Ambience","Music","Voice","Foley"]:
+		if AudioServer.get_bus_index(bus_name)>=0:continue
+		AudioServer.add_bus()
+		var index:int=AudioServer.bus_count-1
+		AudioServer.set_bus_name(index,bus_name)
+		AudioServer.set_bus_send(index,"Master")
+	ambience.bus="Ambience"
+	score.bus="Music"
+	voice.bus="Voice"
+	foley_player.bus="Foley"
+	step_player.bus="Foley"
+	horror.ghost.bus="Foley"
+
+func setup_rain_spots():
+	# Mưa dội trên mái tôn ở hiên và mái sân: nghe được hướng của hai chỗ An phải quay lại.
+	for spot:Array in [[Vector3(4.4,5.0,-8.6),-13.0],[Vector3(0.0,2.5,6.2),-15.0]]:
+		var emitter:=AudioStreamPlayer3D.new()
+		emitter.bus="Ambience"
+		emitter.unit_size=4.0
+		emitter.max_distance=18.0
+		emitter.volume_db=spot[1]
+		emitter.set_meta("base_db",spot[1])
+		emitter.position=spot[0]
+		add_child(emitter)
+		rain_spots.append(emitter)
 
 func play_sound(id:String,channel:AudioStreamPlayer,db:float):
 	channel.stream=audio_asset(id)
@@ -116,9 +181,15 @@ func caption(s:String,seconds:float):
 	ui.subtitle(s if subtitles else "")
 
 func _process(dt:float):
+	_tick_opening(dt)
 	if subtitle_left>0 and modal=="":
 		subtitle_left-=dt
 		if subtitle_left<=0:ui.subtitle("")
+	if rule_pending and modal=="":
+		rule_delay-=dt
+		if rule_delay<=0:
+			rule_pending=false
+			caption(Archive.RULE,9.0)
 	if modal=="" and player.position.y< -2:
 		move_to_checkpoint()
 	if modal=="" and story.cp==3 and not played_chair:
@@ -128,9 +199,24 @@ func _process(dt:float):
 		ambience.volume_db=move_toward(ambience.volume_db,-21,dt*18)
 	else:
 		ambience.volume_db=move_toward(ambience.volume_db,-15,dt*12)
+	for emitter:AudioStreamPlayer3D in rain_spots:
+		var base:float=emitter.get_meta("base_db")
+		emitter.volume_db=move_toward(emitter.volume_db,base-6.0 if voice.playing else base,dt*12.0)
+	if modal=="":
+		var target:=objective_pos()
+		var far:float=player.position.distance_to(target)
+		beacon.position=target+Vector3(0,0.42,0)
+		beacon.rotation.y+=dt*1.4
+		# Ẩn vòng khi đã tới gần và trong lúc hiện diện xuất hiện, để cảnh kinh dị không có vật lạ.
+		beacon.visible=far>3.6 and horror.stage==0
+		beacon.scale=Vector3.ONE*(1.0+0.07*sin(Time.get_ticks_msec()*0.0024))
+		ui.status_text.text=("● MÁY ĐANG GHI" if horror.recording else "○ MÁY ĐÃ DỪNG")+"   ·   "+binding("tape")+" dừng máy   ·   cách "+str(roundi(far))+" m"
 
 func _input(event:InputEvent):
 	if not ui.root:return
+	# Sau khi alt-tab, chuột có thể bị nhả: bấm chuột lần nữa là khoá lại để nhìn quanh.
+	if event is InputEventMouseButton and event.pressed and modal=="" and player.active and Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 	if not pending_binding.is_empty() and event is InputEventKey and event.pressed and not event.echo:
 		var action:=pending_binding
 		pending_binding=""
@@ -160,6 +246,9 @@ func _input(event:InputEvent):
 		get_viewport().set_input_as_handled()
 		if modal=="":journal()
 		else:resume()
+	elif event.is_action_pressed("tape") and not event.is_echo() and modal=="":
+		get_viewport().set_input_as_handled()
+		horror.set_recording(not horror.recording)
 
 func menu(id:String,kicker:String,heading:String,body:String,opts:Array,cover:=false):
 	modal=id
@@ -172,6 +261,7 @@ func resume():
 	if modal=="title":return
 	if not ambience.playing:play_loop("rain",ambience,-15)
 	if not score.playing:play_loop("music",score,-22)
+	start_rain_spots()
 	modal=""
 	ui.clear_panel()
 	player.active=true
@@ -190,7 +280,7 @@ func title_menu():
 	opts.append(["Âm thanh và điều khiển",func():pending_return=title_menu;options_menu()])
 	opts.append(["Thông tin tác phẩm",about])
 	opts.append(["Thoát game",quit_clean])
-	menu("title","Bến Dâu  /  Hà Nội, 2012","Mặt B của cơn mưa","Mười bốn năm sau đêm điểm danh, An trở về dãy nhà cũ để trả một cuộn băng cho người từng cất tiếng trong đó.",opts,true)
+	menu("title","Bến Dâu  /  Hà Nội, 2012  ·  Bản "+ProjectSettings.get_setting("application/config/version"),"Mặt B của cơn mưa","Mười bốn năm sau đêm điểm danh, An trở về dãy nhà cũ để trả một cuộn băng cho người từng cất tiếng trong đó.",opts,true)
 
 func about():
 	menu("about","Hồ sơ tác phẩm","Một dãy nhà, hai mặt băng","Truyện hư cấu về sinh hoạt chung ở Hà Nội. Tranh concept được tạo bằng ImageGen. Kiến trúc, mô hình, hiệu ứng, nhạc và âm vật được dựng riêng. Giọng đọc tổng hợp tiếng Việt bằng Piper với giọng VAIS-1000.\n\nGodot Engine 4.4.1. Thông tin ghi công và nguồn âm giọng có trong tệp THIRD_PARTY của bản phát hành.",[["Trở về",title_menu]],true)
@@ -209,9 +299,13 @@ func new_game():
 	world.evidence_paper.hide()
 	save_progress()
 	move_to_checkpoint()
+	horror.sync(0)
+	rule_taught=false
+	rule_pending=false
+	last_cp=0
 	modal="intro"
 	resume()
-	caption("Đi bằng "+binding("forward")+binding("left")+binding("back")+binding("right")+", nhìn bằng chuột. Nhìn máy trên bàn và bấm "+binding("use")+".",9)
+	opening()
 
 func move_to_checkpoint():
 	var points:=[Vector3(0,.04,7.58),Vector3(-1.6,3.18,-7.61),Vector3(-1.5,3.18,-6.42),Vector3(4.73,.05,6.75),Vector3(-1.55,3.18,-7.55),Vector3(4.28,3.18,-7.57),Vector3(3.85,3.18,-7.02),Vector3(-1.42,3.18,-7.61)]
@@ -246,17 +340,95 @@ func load_progress():
 	cards=[]
 	current_puzzle=""
 	move_to_checkpoint()
+	horror.sync(story.cp)
+	rule_taught=story.cp>=2
+	rule_pending=false
+	last_cp=story.cp
 	modal="load"
 	resume()
 
 func refresh():
 	var goal:String=Archive.GOALS[story.cp]
 	if story.cp==2:goal+="   "+str(story.evidence.size())+"/3"
-	if not story.ending.is_empty():goal="Trở về bàn dưới mái hiên để bàn giao"
+	if not story.ending.is_empty():goal="Mang bì xuống bàn dưới mái hiên để bàn giao"
 	ui.goal_text.text=goal+"    ·    "+binding("journal")+"  Sổ"
 	world.envelope.visible=story.cp<4
 	player.has_machine=got_machine or story.cp>0
 	if not save_warning.is_empty():ui.goal_text.text+="   /   "+save_warning
+	if story.cp!=last_cp:
+		if last_cp>=0 and story.cp>0 and story.ending.is_empty():
+			caption("✓ "+str(Archive.DONE[story.cp]),4.5)
+		last_cp=story.cp
+
+func hint()->String:
+	return str(Archive.HINT[story.cp][0])
+
+func teach_rule():
+	if rule_taught:return
+	rule_taught=true
+	# Giữ phụ đề của tình huống đang diễn ra cho đọc trọn, rồi mới đưa ra quy tắc.
+	rule_pending=true
+	rule_delay=maxf(subtitle_left,0.0)+0.5
+
+func objective_pos()->Vector3:
+	if not story.ending.is_empty():return world.targets["intro"]
+	match story.cp:
+		0:return world.targets["intro"]
+		1:return world.targets["book"]
+		2:
+			for id:String in ["gau","cua","mua"]:
+				if id not in story.evidence:return world.targets[id]
+			return world.targets["gau"]
+		3:return world.targets["letter"]
+		5:return world.targets["phone"]
+	return world.targets["deck"]
+
+func _make_beacon()->Node3D:
+	var n:=Node3D.new()
+	var ring:=MeshInstance3D.new()
+	var torus:=TorusMesh.new()
+	# Vòng dẫn đường phải mảnh và dịu: nó chỉ để chỉ hướng, không được thành vệt trắng lấn át cảnh.
+	torus.inner_radius=0.118
+	torus.outer_radius=0.128
+	ring.mesh=torus
+	var m:=StandardMaterial3D.new()
+	m.albedo_color=Color("#acc8bb")
+	m.emission_enabled=true
+	m.emission=Color("#acc8bb")
+	m.emission_energy_multiplier=0.5
+	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.material_override=m
+	ring.rotation.x=PI/2
+	n.add_child(ring)
+	var lamp:=OmniLight3D.new()
+	lamp.light_color=Color("#acc8bb")
+	lamp.light_energy=0.45
+	lamp.omni_range=2.4
+	n.add_child(lamp)
+	return n
+
+func opening():
+	opening_step=0
+	opening_t=0.0
+	caption("Bến Dâu, khu tập thể dãy B — Hà Nội, một đêm mưa năm 2012.",5.5)
+
+## Mở đầu chạy theo đồng hồ trong _process chứ không dùng coroutine: thoát game giữa chừng
+## không để lại GDScriptFunctionState đang treo, nên không còn cảnh báo rò rỉ ObjectDB lúc tắt.
+func _tick_opening(dt:float):
+	if opening_step<0:return
+	opening_t+=dt
+	if opening_step==0 and opening_t>=5.7:
+		if modal!="" or story.cp!=0:
+			opening_step=-1
+			return
+		opening_step=1
+		caption("An trở về để trả cuộn băng của mẹ. Hảo nhắn: “Cuộn băng đêm 1998 vẫn còn ở phòng trực.”",7.0)
+	elif opening_step==1 and opening_t>=12.9:
+		if modal!="" or story.cp!=0:
+			opening_step=-1
+			return
+		opening_step=2
+		caption("Việc đầu tiên: nhấc chiếc máy ghi trên bàn dưới mái hiên. Đi bằng "+binding("forward")+binding("left")+binding("back")+binding("right")+", nhìn bằng chuột, bấm "+binding("use")+".",9.0)
 
 func show_focus(id:String):
 	ui.prompt_text.text=binding("use")+"   "+str(world.target_names.get(id,"")) if not id.is_empty() else ""
@@ -299,7 +471,7 @@ func interact(id:String):
 		read_note(id.trim_prefix("note_"),resume)
 		return
 	match id:
-		"intro":
+		"intro","intro_phone":
 			if story.ending!="":end_scene()
 			else:intro_menu()
 		"book":
@@ -316,7 +488,7 @@ func interact(id:String):
 			elif story.cp==7:
 				if story.ending.is_empty():choose_menu()
 				else:message("Bản chép đã đóng bì","An mang bì riêng xuống chiếc bàn nơi cô đã nhấc máy.")
-			else:message("Đầu băng hai hộc","Hộc trái để nghe. Hộc phải để chép. "+str(Archive.HINT[story.cp]))
+			else:message("Đầu băng hai hộc","Hộc trái để nghe. Hộc phải để chép. "+hint())
 		"phone":
 			if story.cp==5:phone_menu()
 			elif story.cp>=6:message("Lời Hảo","“Bản đủ thì gửi riêng cho tớ. Hồ sơ của nhà chỉ để câu Bếp đã lên gác đủ. Đừng ghi tên.”")
@@ -469,13 +641,16 @@ func credits():
 	play_sound("click",foley_player,-5)
 	menu("credits","Bến Dâu   /   Hết","Mặt B của cơn mưa","Cảm ơn bạn đã nghe hết khoảng lặng.\n\nThiết kế, kịch bản, tranh, mô hình và âm thanh thực hiện cho dự án Bến Dâu. Giọng đọc tổng hợp Piper / VAIS-1000. Godot Engine.\n\nĐã xem "+str(receipts.size())+"/2 kết thúc.",[["Trở lại bàn chép",load_progress],["Về màn hình chính",title_menu]],true)
 func journal():
-	var body:String=Archive.GOALS[story.cp]+"\n\n"+str(Archive.HINT[story.cp])
+	var hints:Array=Archive.HINT[story.cp]
+	hint_level=mini(hint_level,hints.size()-1)
+	var body:String=Archive.GOALS[story.cp]+"\n\nGợi ý "+str(hint_level+1)+"/3: "+str(hints[hint_level])
 	if story.ending!="":body="Bì đã niêm. Trở về bàn đầu tiên ở sân để bàn giao."
 	if story.cp>=1:body+="\n\nHảo nhờ tìm cuộn băng. Mặt A ngắt ở chữ bếp."
 	if story.cp>=2:body+="\n20:07 — băng ngắt. 20:09 — sổ ghi đủ."
 	if story.cp>=5:body+="\nHảo đã lên gác. Liên tắt loa để nghe tiếng gọi."
 	if story.cp>=6:body+="\nHảo nhận bản đủ. Hồ sơ chỉ được giữ Q01, không có tên."
-	menu("journal","Sổ An   /   Việc đang làm","Nhật ký đêm mưa",body,[["Vật chứng và bản chép",sample_journal],["Những mẩu giấy đã đọc   "+str(notes_seen.size())+"/8",notes_menu],["Cất sổ",resume]])
+	if rule_taught:body+="\n\n"+str(Archive.RULE)
+	menu("journal","Sổ An   /   Việc đang làm","Nhật ký đêm mưa",body,[["Gợi ý tiếp theo   "+str(hint_level+1)+"/3",func():hint_level=(hint_level+1)%3;journal()],["Vật chứng và bản chép",sample_journal],["Những mẩu giấy đã đọc   "+str(notes_seen.size())+"/8",notes_menu],["Cất sổ",resume]])
 func sample_journal():
 	var opts:Array=[]
 	for key:String in story.evidence:opts.append(["Nghe lại   ·   "+str(SOUND_NAMES[key]),func():play_sound(key,foley_player,-6)])
@@ -504,6 +679,18 @@ func halt_audio():
 		if is_instance_valid(channel):
 			channel.stop()
 			channel.stream=null
+	for emitter:AudioStreamPlayer3D in rain_spots:
+		if is_instance_valid(emitter):
+			emitter.stop()
+			emitter.stream=null
+
+func start_rain_spots():
+	for emitter:AudioStreamPlayer3D in rain_spots:
+		if emitter.stream==null:
+			var resource:AudioStreamOggVorbis=audio_asset("rain").duplicate()
+			resource.loop=true
+			emitter.stream=resource
+		if not emitter.playing:emitter.play()
 
 func quit_clean():
 	if quitting:return
@@ -515,6 +702,8 @@ func quit_clean():
 func _notification(what:int):
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
 		quit_clean()
+	elif what==NOTIFICATION_APPLICATION_FOCUS_IN and modal=="" and player.active:
+		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func _exit_tree():
 	halt_audio()

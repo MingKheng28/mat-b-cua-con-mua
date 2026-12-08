@@ -7,6 +7,7 @@ var title_text: Label
 var body_text: Label
 var prompt_text: Label
 var goal_text: Label
+var status_text: Label
 var caption: Label
 var buttons: VBoxContainer
 var content_scroll: ScrollContainer
@@ -56,6 +57,12 @@ func setup():
 	hud.add_child(top)
 	goal_text=label("",17,paper)
 	top.add_child(goal_text)
+	var status_panel:=PanelContainer.new()
+	status_panel.position=Vector2(30,74)
+	status_panel.add_theme_stylebox_override("panel",style(Color("#142323a8"),Color("#63756a")))
+	hud.add_child(status_panel)
+	status_text=label("",14,mint)
+	status_panel.add_child(status_text)
 	var dot:=label("·",30,paper)
 	hud.add_child(dot)
 	dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -73,8 +80,8 @@ func setup():
 	hud.add_child(caption_panel)
 	caption_panel.anchor_left=.16
 	caption_panel.anchor_right=.84
-	caption_panel.anchor_top=.81
-	caption_panel.anchor_bottom=.96
+	caption_panel.anchor_top=.64
+	caption_panel.anchor_bottom=.80
 	caption_panel.add_theme_stylebox_override("panel",style(Color("#142322ee"),mint))
 	caption=label("",21,paper)
 	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER

@@ -78,6 +78,16 @@ Mỗi ý trong phản hồi gốc được đối chiếu với bằng chứng t
 | "Đồ họa không đẹp, ảnh tự gen áp lên tường chưa thực tế" | Tường, sàn và mái tôn dùng bộ albedo, normal và roughness lặp theo vật liệu trong `game/art/t`, có nguồn dựng trong `production/textures_raw`. Đèn ấm trong nhà đối với mưa lạnh ngoài sân. Ảnh `truoc` của bản 1.0.0 đặt cạnh `v14_*` để so. |
 | "Chưa chỉn chu, chưa hoàn thiện" | Tám lỗi đã sửa ở trên, 0 lỗi trong cả bảy lượt chạy và chỉ một cảnh báo của trình nạp Vulkan, lõi 78 đạt 0 hỏng, và lượt chạy từ chính gói ZIP phát hành. |
 
+## Tương thích bản lưu của 1.0.0
+
+Bản 1.1.0 đọc được bản lưu do 1.0.0 ghi. Căn cứ:
+
+- `game/Slots.gd` và `game/Story.gd` không thay đổi kể từ commit gốc `4ed8fb0`, nên định dạng tệp và bộ giải mã điểm lưu giống hệt 1.0.0.
+- `save_progress()` trong `game/Main.gd` giống hệt 1.0.0.
+- `load_progress()` chỉ thêm bốn dòng đồng bộ trạng thái mới sau khi nạp (`horror.sync`, `rule_taught`, `rule_pending`, `last_cp`), tất cả suy ra từ `story.cp` đã đọc; đường đọc `Slots.latest` và `Story.from_checkpoint` không đổi.
+
+Chưa có lượt chạy nào nạp thật một tệp bản lưu do bản 1.0.0 ghi, vì các lượt tự chơi đều ghi đè ô lưu. Đây là căn cứ từ mã nguồn, không phải từ một lượt chạy chéo phiên bản.
+
 ## Giới hạn
 
 - Bot biết trước đường đi và lời giải nên lượt chạy chỉ dài khoảng hai phút. Mục tiêu 30–45 phút là ước tính cho người chơi lần đầu; chưa có đo thời lượng với người chơi thật.

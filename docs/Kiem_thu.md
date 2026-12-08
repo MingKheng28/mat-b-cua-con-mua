@@ -33,7 +33,7 @@ Chế độ "Hù nhẹ" giữ nguyên âm thanh, phụ đề, manh mối và ti�
 - Vòng dẫn đường tại mục tiêu hiện thành vệt trắng lớn ngay trong cảnh kinh dị ở phòng trực. Đã xác định bằng tia dò từ ảnh chụp, sau đó làm mảnh, dịu, ẩn khi lại gần và ẩn hẳn lúc hiện diện xuất hiện.
 - Cảnh báo rò rỉ ObjectDB khi thoát game giữa đoạn mở đầu.
 
-## Kết quả sáu lượt chạy trên bản 1.1.0
+## Kết quả bảy lượt chạy trên bản 1.1.0
 
 | Lượt | Cấu hình | Kết thúc | Ảnh | FPS thấp nhất / trung bình | Lỗi | Cảnh báo |
 |---|---|---|---|---|---|---|
@@ -43,6 +43,10 @@ Chế độ "Hù nhẹ" giữ nguyên âm thanh, phụ đề, manh mối và ti�
 | Chế độ nhẹ | 1280×720, tắt tiếng, chữ 200%, hù nhẹ | PRIVATE | 17 | 93 / 140,5 | 0 | 0 |
 | 1080p | 1920×1080, mặc định, không chụp ảnh | PRIVATE | 0 | 138 / 143,6 | 0 | 0 |
 | Clip | 854×480, 15 fps cố định | dừng ở CP4 theo thiết kế | 11 | 27 / 46,4 | 0 | 0 |
+| Bản đóng gói | 1280×720, mặc định, chạy từ file ZIP đã giải nén | PRIVATE | 16 | 94 / 140,6 | 0 | 0 |
+
+- Lượt "Bản đóng gói" chạy `Mat_B.exe` lấy ra từ `Mat_B_Windows_x64_v1.1.0.zip` sau khi giải nén sang thư mục khác, với hồ sơ chơi thử đã đổi tên trước để bắt đầu từ cài đặt mặc định. Nó chứng minh bản phát hành chạy ngoại tuyến từ chính file EXE trong gói.
+- Trong lượt đó bot tự gỡ một lần ở cửa phòng trực tầng trên: nó lùi một nhịp rồi đi tiếp, không bị đẩy lùi lần nào và vẫn đi hết tám chặng tới kết thúc. Đây là bước tự gỡ của bot, không phải bẫy hình học.
 
 - Cảnh báo duy nhất là của trình nạp Vulkan (`windows_read_data_files_in_registry`), chỉ hiện khi bật `--verbose` và không liên quan tới game. Cảnh báo rò rỉ ObjectDB của vòng trước không còn xuất hiện.
 - Lượt 1080p và lượt clip được chạy lại sau khi đổi tên hồ sơ chơi thử thành `BenDau_MatB.v14_cu`, để chúng bắt đầu từ cài đặt mặc định chứ không kế thừa chế độ nhẹ của lượt trước.
@@ -61,6 +65,19 @@ Chế độ "Hù nhẹ" giữ nguyên âm thanh, phụ đề, manh mối và ti�
 - Làm hỏng ô lưu mới nhất: màn hình chính vẫn có "Tiếp tục · Điểm lưu 2" và quay về ô còn lại.
 - Làm hỏng cả hai ô: màn hình chính không có nút Tiếp tục, và vẫn chơi mới được (cp=0).
 
+## Đối chiếu với phản hồi của người chơi
+
+Mỗi ý trong phản hồi gốc được đối chiếu với bằng chứng trên bản Windows 1.1.0 đang chạy.
+
+| Ý của người chơi | Bằng chứng |
+|---|---|
+| "Không có kinh dị chỗ nào" | Ba tình huống ở bảng trên, ảnh `kinh_di_1`, `kinh_di_2`, `kinh_di_3` trong `v14_private` và `v14_excerpt`, phụ đề giải thích quy tắc ngay trong cảnh. Chế độ nhẹ vẫn giữ manh mối và tiến độ. |
+| "Không có bối cảnh" | Ảnh `01_mo_dau` hiện dòng "Bến Dâu, khu tập thể dãy B — Hà Nội, một đêm mưa năm 2012."; `03_san` có biển PHÒNG TRỰC và BẾP CHUNG, dây phơi, mưa, nền ướt. |
+| "Không thể hiện được cốt truyện" | Mở đầu nêu An trở về trả cuộn băng của mẹ và lời nhắn của Hảo. Sổ có mục tiêu, gợi ý ba mức và mẩu lưu trữ. Hai kết PRIVATE và EXCERPT đều chơi tới được. |
+| "Không rõ nhân vật cần làm gì" | Dòng mục tiêu ở góc trái trên mọi ảnh, ví dụ "Mở sổ điểm danh trong phòng trực tầng trên · J Sổ", kèm khoảng cách tới mục tiêu và vòng dẫn đường. Mở đầu nêu việc đầu tiên và các phím điều khiển. |
+| "Đồ họa không đẹp, ảnh tự gen áp lên tường chưa thực tế" | Tường, sàn và mái tôn dùng bộ albedo, normal và roughness lặp theo vật liệu trong `game/art/t`, có nguồn dựng trong `production/textures_raw`. Đèn ấm trong nhà đối với mưa lạnh ngoài sân. Ảnh `truoc` của bản 1.0.0 đặt cạnh `v14_*` để so. |
+| "Chưa chỉn chu, chưa hoàn thiện" | Tám lỗi đã sửa ở trên, 0 lỗi trong cả bảy lượt chạy và chỉ một cảnh báo của trình nạp Vulkan, lõi 78 đạt 0 hỏng, và lượt chạy từ chính gói ZIP phát hành. |
+
 ## Giới hạn
 
 - Bot biết trước đường đi và lời giải nên lượt chạy chỉ dài khoảng hai phút. Mục tiêu 30–45 phút là ước tính cho người chơi lần đầu; chưa có đo thời lượng với người chơi thật.
@@ -74,4 +91,6 @@ Mat_B.exe  b493c1d53fb915f7805f360cfe42d1c3126e720dfc234a4b0f2feb99200f9a4b
 
 Mat_B.pck  22d0f123fbfa50ffc675c6495830867368033f6f96d821ff27c82a7ee490eacd
 
-File EXE trùng mã băm với bản 1.0.0 vì nó là nguyên mẫu xuất chính thức của Godot 4.4.1; toàn bộ nội dung game nằm trong file PCK.
+Mat_B_Windows_x64_v1.1.0.zip  bcebed18216ce495beb479e6e1daf58299e5de03fae6aa275a3c3b8b34811abb
+
+File EXE trùng mã băm với bản 1.0.0 vì nó là nguyên mẫu xuất chính thức của Godot 4.4.1; toàn bộ nội dung game nằm trong file PCK. Bảng đầy đủ nằm ở `docs/SHA256SUMS.txt`.
